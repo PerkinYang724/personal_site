@@ -38,6 +38,10 @@ tags: [essay]
 
 <p class="bi"><span lang="zh-Hant">而她在我眼中，確實近乎完美，老話沒有騙我。她笑起來的樣子，喚我名字的語調，這些細微之處，我都看在眼裡，並且篤定世上只有我一人發現過。我知道這很誇張。我也知道，有一半是荷爾蒙在作祟。知道歸知道，那份心動並不因此縮小半分。</span><span lang="en">And she looks perfect to me. The saying is true. I notice the small things, the way she laughs, the way she says my name, and I’m convinced that nobody else on earth has ever noticed them. I know that sounds ridiculous. I also know it’s chemistry doing part of the work. Knowing that doesn’t make it feel any smaller.</span></p>
 
+<figure>
+  <img src="/images/writing/single-for-23-years.jpg" alt="Two people in silhouette, leaning together in front of a blue aquarium tank, one holding up a peace sign." loading="lazy" />
+</figure>
+
 <h2 class="bi"><span lang="zh-Hant">我一直害怕的事</span><span lang="en">The thing I was afraid of</span></h2>
 
 <p class="bi"><span lang="zh-Hant">停一下。</span><span lang="en">Pause for a second.</span></p>
