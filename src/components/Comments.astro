@@ -1,0 +1,149 @@
+---
+// Reader comments at the end of an essay. Readers give a name and a comment, with no account.
+// Comments are stored in Supabase (see supabase/comments.sql) and read straight from the browser.
+// Until the two values in SITE.comments are filled in, the section stays off the built site.
+import { SITE } from '../site';
+
+interface Props {
+  // The essay the comments belong to.
+  slug: string;
+  // Adds the Chinese labels, on bilingual essays.
+  zh?: boolean;
+}
+const { slug, zh = false } = Astro.props;
+const { supabaseUrl, supabaseKey } = SITE.comments;
+const ready = Boolean(supabaseUrl && supabaseKey);
+---
+{ready ? (
+  <section class="comments" data-comments data-slug={slug} data-url={supabaseUrl.replace(/\/+$/, '')} data-key={supabaseKey}>
+    <span class="mono dim">{zh ? '留言 / Comments' : 'Comments'}</span>
+    <h2 class="serif">{zh ? '留下一句話。' : 'Leave a note.'}</h2>
+    {zh && <p class="comments-sub serif dim">Leave a note.</p>}
+    <p class="comments-status dim" data-status role="status">Loading comments…</p>
+    <ol class="comments-list" data-list></ol>
+    <form class="comments-form" data-form novalidate>
+      <label>
+        <span class="mono dim">{zh ? '名字 / Name' : 'Name'}</span>
+        <input type="text" name="name" maxlength="40" autocomplete="name" required />
+      </label>
+      <label>
+        <span class="mono dim">{zh ? '留言 / Comment' : 'Comment'}</span>
+        <textarea name="body" rows="4" maxlength="2000" required data-lenis-prevent></textarea>
+      </label>
+      {/* Hidden from people. Bots that fill it in are ignored. */}
+      <label class="comments-trap" aria-hidden="true">
+        Website
+        <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </label>
+      <div class="comments-actions">
+        <button type="submit" class="btn-light mono"><span>✦</span> {zh ? '送出 Post' : 'Post comment'}</button>
+        <p class="comments-msg" data-msg role="status"></p>
+      </div>
+    </form>
+  </section>
+) : (
+  import.meta.env.DEV && (
+    <section class="comments">
+      <span class="mono dim">Comments</span>
+      <p class="dim">Comments are not connected yet. Add the Supabase address and key to <code>src/site.ts</code> (this note only shows in local preview).</p>
+    </section>
+  )
+)}
+
+<script>
+  type Comment = { id: string; name: string; body: string; created_at: string };
+
+  const root = document.querySelector<HTMLElement>('[data-comments]');
+  if (root) {
+    const { slug = '', url = '', key = '' } = root.dataset;
+    const list = root.querySelector<HTMLOListElement>('[data-list]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const nameInput = form.elements.namedItem('name') as HTMLInputElement;
+    const bodyInput = form.elements.namedItem('body') as HTMLTextAreaElement;
+    const trap = form.elements.namedItem('website') as HTMLInputElement;
+
+    // Calls one of the two database functions. Throws the database's own message when it has one for readers.
+    const call = async (fn: string, args: Record<string, string>) => {
+      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.code === 'P0001' && data.message ? data.message : '');
+      return data;
+    };
+
+    const formatDate = (iso: string) =>
+      new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+    // Built with textContent, so whatever a reader types is shown as plain text and never run as markup.
+    const render = (c: Comment) => {
+      const li = document.createElement('li');
+      const head = document.createElement('div');
+      head.className = 'comments-head';
+      const name = document.createElement('strong');
+      name.textContent = c.name;
+      const time = document.createElement('time');
+      time.className = 'mono dim';
+      time.dateTime = c.created_at;
+      time.textContent = formatDate(c.created_at);
+      head.append(name, time);
+      const body = document.createElement('p');
+      body.textContent = c.body;
+      li.append(head, body);
+      return li;
+    };
+
+    const setCount = () => {
+      const n = list.children.length;
+      status.textContent = n === 0 ? 'No comments yet. Be the first.' : n === 1 ? '1 comment' : `${n} comments`;
+    };
+
+    call('get_comments', { p_slug: slug })
+      .then((rows: Comment[]) => {
+        list.append(...rows.map(render));
+        setCount();
+      })
+      .catch(() => {
+        status.textContent = 'Comments could not be loaded. Please refresh to try again.';
+      });
+
+    try {
+      nameInput.value = localStorage.getItem('comment-name') || '';
+    } catch {}
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const body = bodyInput.value.trim();
+      msg.classList.remove('is-error');
+      if (!name || !body) {
+        msg.classList.add('is-error');
+        msg.textContent = 'Please add your name and a comment.';
+        (name ? bodyInput : nameInput).focus();
+        return;
+      }
+      button.disabled = true;
+      msg.textContent = 'Posting…';
+      try {
+        const saved: Comment = await call('add_comment', { p_slug: slug, p_name: name, p_body: body, p_website: trap.value });
+        list.append(render(saved));
+        setCount();
+        bodyInput.value = '';
+        msg.textContent = 'Thank you. Your comment is posted.';
+        try {
+          localStorage.setItem('comment-name', name);
+        } catch {}
+      } catch (err) {
+        msg.classList.add('is-error');
+        msg.textContent = (err as Error).message || 'Your comment could not be posted. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

@@ -180,6 +180,30 @@ html.light-cursor, html.light-cursor * { cursor: none !important; }
 .cta h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.05; }
 .cta p { margin: 0 0 22px; font-size: 15px; }
 
+/* Reader comments at the end of an essay. */
+.comments { max-width: 680px; margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); --cjk: var(--serif), 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif; }
+.comments h2 { margin: 18px 0 0; font-size: 34px; line-height: 1.1; font-family: var(--cjk); }
+.comments-sub { margin: 4px 0 0; font-size: 18px; font-style: italic; }
+.comments-status { margin: 22px 0 0; font-size: 14px; }
+.comments-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.comments-list li { padding: 18px 0; border-top: 1px solid var(--line); }
+.comments-list li:last-child { border-bottom: 1px solid var(--line); }
+.comments-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.comments-head strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.comments-list p { margin: 6px 0 0; color: rgba(243, 242, 238, 0.84); font: 300 18px/1.6 var(--cjk); white-space: pre-wrap; overflow-wrap: anywhere; }
+.comments-form { display: grid; gap: 18px; margin-top: 36px; }
+.comments-form label { display: grid; gap: 8px; }
+.comments-form input, .comments-form textarea { width: 100%; padding: 11px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 1px; color: var(--fg); font: 300 17px/1.5 var(--cjk); transition: border-color 0.2s; }
+.comments-form input { max-width: 320px; }
+.comments-form textarea { min-height: 120px; resize: vertical; }
+.comments-form input:focus, .comments-form textarea:focus { outline: none; border-color: var(--fg); }
+.comments-trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.comments-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.comments-actions button { border: 0; cursor: pointer; }
+.comments-actions button:disabled { opacity: 0.5; }
+.comments-msg { margin: 0; color: var(--muted); font-size: 14px; }
+.comments-msg.is-error { color: var(--orange); }
+
 @media (max-width: 720px) {
   .nav-row { display: flex; justify-content: space-between; gap: 10px; }
   .nav-center { order: -1; }

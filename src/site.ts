@@ -22,4 +22,11 @@ export const SITE = {
     subscribeLabel: 'Subscribe free',
     archiveLabel: 'All posts on Substack',
   },
+  // Reader comments at the end of each essay, stored in Supabase. Run supabase/comments.sql in your project
+  // once, then paste the Project URL and the publishable (anon) key here. Both are safe to make public.
+  // Leave them empty to keep comments off the site.
+  comments: {
+    supabaseUrl: 'https://mqchledvlxevilsymhul.supabase.co',
+    supabaseKey: 'sb_publishable_jv1HghhX3ePPJssAPG7dSw_KGXUN8im',
+  },
 };
